@@ -1,0 +1,8 @@
+transactionSet: "BAD"
+version: "000000"
+name: "Element with both codes and codesRef"
+root:
+  - segment: HDR
+    minOccurs: 1
+    elements:
+      - { position: 1, field: "x", codes: ["A"], codesRef: "some_list" }

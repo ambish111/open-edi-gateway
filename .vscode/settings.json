@@ -1,0 +1,13 @@
+{
+  // Use the TypeScript version this project pins, not the one bundled with VS Code.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "search.exclude": {
+    "**/dist": true,
+    "**/node_modules": true,
+    "**/.server.log": true
+  },
+  "files.exclude": {
+    "**/.server.pid": true,
+    "**/.server.log": true
+  }
+}

@@ -1,0 +1,48 @@
+# Example partner overlay.
+#
+# An overlay may only TIGHTEN the base mapping. Try lowering a minOccurs or
+# adding a code the base does not allow: loading will fail with a MappingError
+# naming exactly what was loosened.
+
+partner: "ACME"
+transactionSet: "850"
+version: "004010"
+description: >
+  ACME requires a ship-to party and a buyer party, restricts orders to
+  stand-alone and blanket types, and accepts only three units of measure.
+
+root:
+  - segment: BEG
+    elements:
+      # The base leaves the contract number optional and unrestricted;
+      # ACME restricts the order types it will accept.
+      - position: 2
+        codes: ["SA", "BK"]
+
+  - loop: "N1_LOOP"
+    # Base allows 0..200 parties; ACME insists on at least one and caps at 10.
+    minOccurs: 1
+    maxOccurs: 10
+    segments:
+      - segment: N1
+        elements:
+          - { position: 2, required: true }
+
+  - loop: "PO1_LOOP"
+    maxOccurs: 500
+    segments:
+      - segment: PO1
+        elements:
+          # A strict subset of unit_of_measure_codes.
+          - { position: 3, codes: ["EA", "CA", "PL"] }
+          - { position: 7, required: true }
+
+conditionalRules:
+  - id: "acme-requires-ship-to-party"
+    description: "ACME requires a ship-to party on every order, not just dropships"
+    if: { path: "header.purchase_order_number", exists: true }
+    then:
+      path: "header.parties[]"
+      rule: "any_match"
+      anyMatch: { path: "entity_code", equals: "ST" }
+      condition: "an N1 party with entity_code 'ST'"

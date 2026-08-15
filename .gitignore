@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+# Local-only background server helper, and the runtime files it writes.
+# Not shipped: `npm run dev` is the portable way to start the playground.
+server.sh
+.server.pid
+.server.log
+
+.DS_Store
+*.tsbuildinfo

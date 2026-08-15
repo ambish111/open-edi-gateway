@@ -1,0 +1,7 @@
+# A single code list, using the bare form (no `codeLists:` wrapper).
+id: "uom_codes"
+name: "Unit of Measure Codes"
+codes:
+  - { code: "EA", description: "Each" }
+  - { code: "CA", description: "Case" }
+  - { code: "LB", description: "Pound" }

@@ -1,0 +1,8 @@
+transactionSet: "BAD"
+version: "000000"
+name: "Has a typo"
+root:
+  - segment: HDR
+    minOccurrs: 1
+    elements:
+      - { position: 1, field: "x" }

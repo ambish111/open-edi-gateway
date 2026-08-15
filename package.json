@@ -1,0 +1,46 @@
+{
+  "name": "edi-engine",
+  "version": "0.1.0",
+  "description": "Generic, mapping-driven X12 EDI parsing, validation, projection and generation engine",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "edi-engine": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "mappings",
+    "codelists",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "cli": "tsx src/cli.ts",
+    "dev": "tsx src/server.ts",
+    "dev:debug": "node --inspect --import=tsx src/server.ts",
+    "start": "node dist/server.js"
+  },
+  "keywords": [
+    "edi",
+    "x12",
+    "clean-architecture",
+    "validation",
+    "parser"
+  ],
+  "dependencies": {
+    "commander": "^12.1.0",
+    "js-yaml": "^4.1.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.7.5",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.3"
+  }
+}

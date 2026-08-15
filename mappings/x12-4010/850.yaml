@@ -1,0 +1,261 @@
+# X12 004010 850 — Purchase Order
+#
+# This file is the ONLY place in the project that knows what an 850 is. Nothing
+# under src/ mentions BEG, N1, PO1 or the number 850; a new transaction set is
+# added by writing a sibling of this file and nothing else.
+
+transactionSet: "850"
+version: "004010"
+name: "Purchase Order"
+# Functional identifier written into the group header (GS01) when generating.
+functionalCode: "PO"
+description: >
+  Purchase order as commonly exchanged in X12 004010. Occurrence limits follow
+  the standard; tighten them per trading partner with an overlay under
+  partners/<PARTNER>/850.yaml.
+
+root:
+  # ---------------------------------------------------------------- Header
+  - segment: BEG
+    description: "Beginning segment for purchase order"
+    minOccurs: 1
+    maxOccurs: 1
+    jsonPath: "header"
+    elements:
+      - position: 1
+        field: "transaction_purpose_code"
+        codesRef: "transaction_purpose_codes"
+        required: true
+        example: "00"
+      - position: 2
+        field: "purchase_order_type_code"
+        codesRef: "purchase_order_type_codes"
+        required: true
+        example: "SA"
+      - position: 3
+        field: "purchase_order_number"
+        type: "string"
+        required: true
+        minLength: 1
+        maxLength: 22
+        example: "PO-10001"
+      - position: 5
+        field: "date"
+        type: "date"
+        format: "CCYYMMDD"
+        required: true
+        example: "20260813"
+      - position: 6
+        field: "contract_number"
+        type: "string"
+        maxLength: 30
+
+  - segment: CUR
+    description: "Currency, when not the parties' default"
+    minOccurs: 0
+    maxOccurs: 1
+    jsonPath: "header.currency"
+    elements:
+      - { position: 1, field: "entity_code", codesRef: "entity_identifier_codes", required: true }
+      - { position: 2, field: "currency_code", codesRef: "currency_codes", required: true }
+
+  - segment: REF
+    description: "Header-level reference identification"
+    minOccurs: 0
+    maxOccurs: 12
+    jsonPath: "header.references[]"
+    elements:
+      - position: 1
+        field: "qualifier"
+        codesRef: "reference_identification_qualifiers"
+        required: true
+        example: "CO"
+      - { position: 2, field: "reference_id", type: "string", maxLength: 30, example: "REF-1" }
+      - { position: 3, field: "description", type: "string", maxLength: 80 }
+
+  - segment: DTM
+    description: "Header-level dates"
+    minOccurs: 0
+    maxOccurs: 10
+    jsonPath: "header.dates[]"
+    elements:
+      - { position: 1, field: "qualifier", codesRef: "date_time_qualifiers", required: true }
+      - { position: 2, field: "date", type: "date", format: "CCYYMMDD", required: true }
+
+  # ------------------------------------------------------------- Name loop
+  - loop: "N1_LOOP"
+    description: "Party identification: name, address, geography"
+    triggerSegment: N1
+    minOccurs: 0
+    maxOccurs: 200
+    jsonPath: "header.parties[]"
+    segments:
+      - segment: N1
+        minOccurs: 1
+        maxOccurs: 1
+        elements:
+          - position: 1
+            field: "entity_code"
+            codesRef: "entity_identifier_codes"
+            required: true
+            # `example` steers the generator. "ST" is chosen so a generated
+            # sample satisfies the ship-to rules below rather than tripping them.
+            example: "ST"
+          - { position: 2, field: "name", type: "string", maxLength: 60, example: "ACME RETAIL" }
+          - { position: 3, field: "id_qualifier", codesRef: "identification_code_qualifiers" }
+          - { position: 4, field: "id_code", type: "string", maxLength: 80 }
+
+      - segment: N3
+        description: "Address information"
+        minOccurs: 0
+        maxOccurs: 2
+        jsonPath: "address_lines[]"
+        elements:
+          - { position: 1, field: "line", type: "string", required: true, maxLength: 55 }
+
+      - segment: N4
+        description: "Geographic location"
+        minOccurs: 0
+        maxOccurs: 1
+        jsonPath: "location"
+        elements:
+          - { position: 1, field: "city", type: "string", maxLength: 30 }
+          - { position: 2, field: "state", type: "string", minLength: 2, maxLength: 2 }
+          - { position: 3, field: "postal_code", type: "string", maxLength: 15 }
+          - { position: 4, field: "country_code", type: "string", maxLength: 3 }
+
+  # ------------------------------------------------------------- Line items
+  - loop: "PO1_LOOP"
+    description: "Baseline item data"
+    triggerSegment: PO1
+    minOccurs: 1
+    maxOccurs: 100000
+    jsonPath: "line_items[]"
+    segments:
+      - segment: PO1
+        minOccurs: 1
+        maxOccurs: 1
+        elements:
+          - { position: 1, field: "line_number", type: "string", maxLength: 20, example: "1" }
+          - position: 2
+            field: "quantity"
+            type: "number"
+            required: true
+            example: "10"
+          - position: 3
+            field: "unit_of_measure"
+            codesRef: "unit_of_measure_codes"
+            required: true
+            example: "EA"
+          - { position: 4, field: "unit_price", type: "number", example: "4.50" }
+          - position: 6
+            field: "product_id_qualifier"
+            codesRef: "product_service_id_qualifiers"
+            example: "VN"
+          - { position: 7, field: "product_id", type: "string", maxLength: 48, example: "SKU-1" }
+          - { position: 8, field: "product_id_qualifier_2", codesRef: "product_service_id_qualifiers" }
+          - { position: 9, field: "product_id_2", type: "string", maxLength: 48 }
+
+      - segment: PID
+        description: "Product description"
+        minOccurs: 0
+        maxOccurs: 1
+        jsonPath: "description"
+        elements:
+          - { position: 1, field: "item_description_type", type: "string", maxLength: 1 }
+          - { position: 5, field: "text", type: "string", maxLength: 80 }
+
+      - segment: REF
+        description: "Line-level reference identification"
+        minOccurs: 0
+        maxOccurs: 12
+        jsonPath: "references[]"
+        elements:
+          - { position: 1, field: "qualifier", codesRef: "reference_identification_qualifiers", required: true }
+          - { position: 2, field: "reference_id", type: "string", maxLength: 30 }
+
+      # Nested loop: allowances and charges that apply to this line item.
+      - loop: "SAC_LOOP"
+        description: "Service, promotion, allowance or charge for this line"
+        triggerSegment: SAC
+        minOccurs: 0
+        maxOccurs: 25
+        jsonPath: "allowances_charges[]"
+        segments:
+          - segment: SAC
+            minOccurs: 1
+            maxOccurs: 1
+            elements:
+              - position: 1
+                field: "indicator"
+                codesRef: "allowance_or_charge_indicators"
+                required: true
+                example: "C"
+              - { position: 2, field: "service_code", codesRef: "service_promotion_allowance_charge_codes", example: "A170" }
+              - { position: 5, field: "amount", type: "number", example: "125" }
+              - { position: 12, field: "method_of_handling", codesRef: "allowance_charge_methods_of_handling" }
+              - { position: 15, field: "description", type: "string", maxLength: 80 }
+
+          - segment: CUR
+            description: "Currency of this allowance or charge"
+            minOccurs: 0
+            maxOccurs: 1
+            jsonPath: "currency"
+            elements:
+              - { position: 1, field: "entity_code", codesRef: "entity_identifier_codes", required: true }
+              - { position: 2, field: "currency_code", codesRef: "currency_codes", required: true }
+
+  # --------------------------------------------------------------- Trailer
+  - segment: CTT
+    description: "Transaction totals"
+    minOccurs: 0
+    maxOccurs: 1
+    jsonPath: "trailer"
+    elements:
+      - { position: 1, field: "number_of_line_items", type: "integer", required: true, example: "1" }
+      - { position: 2, field: "hash_total", type: "number" }
+
+conditionalRules:
+  - id: "blanket-po-requires-contract-ref"
+    description: "Contract number reference required when PO type is Blanket (BK)"
+    if: { path: "header.purchase_order_type_code", equals: "BK" }
+    then:
+      path: "header.references[]"
+      rule: "any_match"
+      anyMatch: { path: "qualifier", equals: "CT" }
+      condition: "at least one reference with qualifier == 'CT'"
+
+  - id: "dropship-requires-ship-to-party"
+    description: "A dropship order must name the party it ships to"
+    if: { path: "header.purchase_order_type_code", equals: "DS" }
+    then:
+      path: "header.parties[]"
+      rule: "any_match"
+      anyMatch: { path: "entity_code", equals: "ST" }
+      condition: "an N1 party with entity_code 'ST'"
+
+  - id: "priced-line-requires-unit-of-measure"
+    description: "A line item carrying a unit price must state the unit it is priced in"
+    if: { path: "line_items[*].unit_price", exists: true }
+    then:
+      path: "line_items[*].unit_of_measure"
+      rule: "required"
+      condition: "a unit of measure"
+
+  - id: "charge-requires-amount"
+    description: "An allowance or charge line must carry an amount"
+    if: { path: "line_items[*].allowances_charges[*].indicator", in: ["A", "C"] }
+    then:
+      path: "line_items[*].allowances_charges[*].amount"
+      rule: "required"
+      condition: "an allowance or charge amount"
+
+  - id: "cancellation-should-reference-original"
+    description: "A cancellation normally references the order it cancels"
+    severity: "warning"
+    if: { path: "header.transaction_purpose_code", equals: "01" }
+    then:
+      path: "header.references[]"
+      rule: "any_match"
+      anyMatch: { path: "qualifier", in: ["PO", "CO"] }
+      condition: "a reference to the original purchase order"

@@ -1,0 +1,9 @@
+# Schema-valid, but declares a different transaction set than its file name.
+transactionSet: "OTHER"
+version: "000000"
+name: "Filed under the wrong name"
+root:
+  - segment: HDR
+    minOccurs: 1
+    elements:
+      - { position: 1, field: "x" }

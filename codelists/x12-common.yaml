@@ -1,0 +1,160 @@
+# Reusable X12 code lists, referenced from mappings by `codesRef`.
+#
+# These are shared across transaction sets on purpose: a mapping should never
+# inline a code list that another mapping will also need. The subsets here cover
+# common trading-partner usage rather than every code in the standard — narrow a
+# list further per partner with an overlay, or extend it here.
+
+codeLists:
+  # X12 element 353
+  - id: "transaction_purpose_codes"
+    name: "Transaction Set Purpose Codes"
+    codes:
+      - { code: "00", description: "Original" }
+      - { code: "01", description: "Cancellation" }
+      - { code: "04", description: "Change" }
+      - { code: "05", description: "Replace" }
+      - { code: "06", description: "Confirmation" }
+      - { code: "07", description: "Duplicate" }
+      - { code: "22", description: "Information Copy" }
+      - { code: "ZZ", description: "Mutually Defined" }
+
+  # X12 element 92
+  - id: "purchase_order_type_codes"
+    name: "Purchase Order Type Codes"
+    codes:
+      - { code: "BK", description: "Blanket Order" }
+      - { code: "CF", description: "Confirmation" }
+      - { code: "DS", description: "Dropship" }
+      - { code: "KN", description: "Kanban" }
+      - { code: "NE", description: "New Order" }
+      - { code: "RL", description: "Release or Delivery Order" }
+      - { code: "RO", description: "Rush Order" }
+      - { code: "SA", description: "Stand-alone Order" }
+
+  # X12 element 98
+  - id: "entity_identifier_codes"
+    name: "Entity Identifier Codes"
+    codes:
+      - { code: "BT", description: "Bill-to Party" }
+      - { code: "BY", description: "Buying Party" }
+      - { code: "MA", description: "Party for whom Item is Ultimately Intended" }
+      - { code: "RI", description: "Remit To" }
+      - { code: "SE", description: "Selling Party" }
+      - { code: "SF", description: "Ship From" }
+      - { code: "ST", description: "Ship To" }
+      - { code: "VN", description: "Vendor" }
+
+  # X12 element 66
+  - id: "identification_code_qualifiers"
+    name: "Identification Code Qualifiers"
+    codes:
+      - { code: "1", description: "D-U-N-S Number" }
+      - { code: "9", description: "D-U-N-S+4" }
+      - { code: "91", description: "Assigned by Seller" }
+      - { code: "92", description: "Assigned by Buyer" }
+      - { code: "ZZ", description: "Mutually Defined" }
+
+  # X12 element 128
+  - id: "reference_identification_qualifiers"
+    name: "Reference Identification Qualifiers"
+    codes:
+      - { code: "AN", description: "Associated Purchase Orders" }
+      - { code: "BM", description: "Bill of Lading Number" }
+      - { code: "CO", description: "Customer Order Number" }
+      - { code: "CT", description: "Contract Number" }
+      - { code: "DP", description: "Department Number" }
+      - { code: "IA", description: "Internal Vendor Number" }
+      - { code: "IT", description: "Internal Customer Number" }
+      - { code: "PD", description: "Promotion or Deal Number" }
+      - { code: "PO", description: "Purchase Order Number" }
+      - { code: "VN", description: "Vendor Order Number" }
+
+  # X12 element 355
+  - id: "unit_of_measure_codes"
+    name: "Unit or Basis for Measurement Codes"
+    codes:
+      - { code: "BX", description: "Box" }
+      - { code: "CA", description: "Case" }
+      - { code: "CT", description: "Carton" }
+      - { code: "DZ", description: "Dozen" }
+      - { code: "EA", description: "Each" }
+      - { code: "FT", description: "Foot" }
+      - { code: "GA", description: "Gallon" }
+      - { code: "KG", description: "Kilogram" }
+      - { code: "LB", description: "Pound" }
+      - { code: "MT", description: "Metric Ton" }
+      - { code: "PC", description: "Piece" }
+      - { code: "PK", description: "Package" }
+      - { code: "PL", description: "Pallet" }
+      - { code: "RL", description: "Roll" }
+      - { code: "YD", description: "Yard" }
+
+  # X12 element 235
+  - id: "product_service_id_qualifiers"
+    name: "Product/Service ID Qualifiers"
+    codes:
+      - { code: "BP", description: "Buyer's Part Number" }
+      - { code: "CB", description: "Buyer's Catalog Number" }
+      - { code: "EN", description: "EAN/UCC-13" }
+      - { code: "IN", description: "Buyer's Item Number" }
+      - { code: "MG", description: "Manufacturer's Part Number" }
+      - { code: "MN", description: "Model Number" }
+      - { code: "PN", description: "Company Part Number" }
+      - { code: "SK", description: "Stock Keeping Unit" }
+      - { code: "UA", description: "U.P.C./EAN Case Code" }
+      - { code: "UP", description: "U.P.C. Consumer Package Code" }
+      - { code: "VN", description: "Vendor's Item Number" }
+
+  # X12 element 248
+  - id: "allowance_or_charge_indicators"
+    name: "Allowance or Charge Indicators"
+    codes:
+      - { code: "A", description: "Allowance" }
+      - { code: "C", description: "Charge" }
+      - { code: "N", description: "No Allowance or Charge" }
+
+  # X12 element 150
+  - id: "service_promotion_allowance_charge_codes"
+    name: "Service, Promotion, Allowance or Charge Codes"
+    codes:
+      - { code: "A170", description: "Freight" }
+      - { code: "B840", description: "Discount" }
+      - { code: "C300", description: "Handling" }
+      - { code: "D240", description: "Delivery" }
+      - { code: "F050", description: "Fuel Surcharge" }
+      - { code: "H850", description: "Tax" }
+      - { code: "I530", description: "Insurance" }
+      - { code: "ZZZZ", description: "Mutually Defined" }
+
+  # X12 element 331
+  - id: "allowance_charge_methods_of_handling"
+    name: "Allowance/Charge Methods of Handling"
+    codes:
+      - { code: "01", description: "Bill Back" }
+      - { code: "02", description: "Off Invoice" }
+      - { code: "04", description: "Credit Customer Account" }
+      - { code: "06", description: "Charge to be Paid by Customer" }
+
+  # X12 element 374
+  - id: "date_time_qualifiers"
+    name: "Date/Time Qualifiers"
+    codes:
+      - { code: "002", description: "Delivery Requested" }
+      - { code: "010", description: "Requested Ship" }
+      - { code: "037", description: "Ship Not Before" }
+      - { code: "038", description: "Ship No Later" }
+      - { code: "063", description: "Do Not Deliver After" }
+      - { code: "064", description: "Do Not Deliver Before" }
+      - { code: "118", description: "Requested Pick-up" }
+
+  # X12 element 100
+  - id: "currency_codes"
+    name: "Currency Codes"
+    codes:
+      - { code: "CAD", description: "Canadian Dollar" }
+      - { code: "EUR", description: "Euro" }
+      - { code: "GBP", description: "Pound Sterling" }
+      - { code: "JPY", description: "Yen" }
+      - { code: "MXN", description: "Mexican Peso" }
+      - { code: "USD", description: "US Dollar" }

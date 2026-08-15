@@ -1,0 +1,161 @@
+{
+  // Run and Debug (F5) configurations.
+  //
+  // Everything runs TypeScript directly through `node --import=tsx`, so
+  // breakpoints work in the .ts files you actually edit — no build step, no
+  // source-map guessing.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // Pick this one to see the engine in a browser. VS Code opens the
+      // playground automatically once the server prints its URL.
+      "name": "▶  Playground server (localhost:4010)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/server.ts",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--import=tsx"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"],
+      "serverReadyAction": {
+        "pattern": "http://localhost:([0-9]+)",
+        "uriFormat": "http://localhost:%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      "name": "▶  Playground server (choose a port)",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/server.ts",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--import=tsx"],
+      "cwd": "${workspaceFolder}",
+      "env": { "PORT": "${input:port}" },
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"],
+      "serverReadyAction": {
+        "pattern": "http://localhost:([0-9]+)",
+        "uriFormat": "http://localhost:%s",
+        "action": "openExternally"
+      }
+    },
+    {
+      // Attaches to a server already started outside VS Code with:
+      //   npm run dev:debug
+      "name": "🔗  Attach to a running server",
+      "type": "node",
+      "request": "attach",
+      "port": 9229,
+      "restart": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+
+    {
+      "name": "⌨  CLI — validate the sample document",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/cli.ts",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--import=tsx"],
+      "args": [
+        "validate",
+        "--transaction-set",
+        "850",
+        "test/e2e/fixtures/850-sample.edi"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "name": "⌨  CLI — validate the malformed document",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/cli.ts",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--import=tsx"],
+      "args": [
+        "validate",
+        "--transaction-set",
+        "850",
+        "test/e2e/fixtures/850-malformed.edi"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      // Prompts for the arguments, so you can debug any command without
+      // editing this file.
+      "name": "⌨  CLI — custom arguments…",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/cli.ts",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["--import=tsx"],
+      "args": ["${input:cliArgs}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+
+    {
+      // Runs only the test file in the active editor.
+      // `--no-file-parallelism` keeps everything in one process, which is what
+      // lets breakpoints inside the tests actually bind.
+      "name": "🧪  Tests — current file",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism", "${relativeFile}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "name": "🧪  Tests — all",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    },
+    {
+      "name": "🧪  Tests — matching a name…",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/node_modules/vitest/vitest.mjs",
+      "args": ["run", "--no-file-parallelism", "-t", "${input:testName}"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "autoAttachChildProcesses": true,
+      "skipFiles": ["<node_internals>/**", "${workspaceFolder}/node_modules/**"]
+    }
+  ],
+  "inputs": [
+    {
+      "id": "cliArgs",
+      "type": "promptString",
+      "description": "CLI arguments",
+      "default": "describe --transaction-set 850"
+    },
+    {
+      "id": "testName",
+      "type": "promptString",
+      "description": "Run tests whose name contains…",
+      "default": "loop trigger"
+    },
+    {
+      "id": "port",
+      "type": "promptString",
+      "description": "Port to serve the playground on",
+      "default": "4010"
+    }
+  ]
+}

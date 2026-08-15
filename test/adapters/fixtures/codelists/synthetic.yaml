@@ -1,0 +1,19 @@
+# Several code lists in one file, using the `codeLists:` form.
+codeLists:
+  - id: "purpose_codes"
+    name: "Transaction Purpose Codes"
+    codes:
+      - { code: "00", description: "Original" }
+      - { code: "01", description: "Cancellation" }
+      - { code: "05", description: "Replace" }
+
+  - id: "order_type_codes"
+    name: "Order Type Codes"
+    codes:
+      - { code: "SA", description: "Stand-alone Order" }
+      - { code: "BK", description: "Blanket Order" }
+      - { code: "DS", description: "Dropship" }
+
+  - id: "entity_codes"
+    name: "Entity Identifier Codes"
+    codes: ["BY", "ST", "VN"]

@@ -1,0 +1,44 @@
+# Transaction sets on the roadmap.
+#
+# These have no mapping file yet. The playground lists them in its dropdown and,
+# when one is selected, shows the contact panel below instead of pretending the
+# engine supports them. Delete an entry here the moment its mapping lands in
+# mappings/<version>/<code>.yaml — a real mapping always wins over a plan.
+#
+contact:
+  repositoryUrl: "https://github.com/ambish111/open-edi-gateway"
+  issuesUrl: "https://github.com/ambish111/open-edi-gateway/issues/new"
+  buttonLabel: "Open an issue on GitHub"
+  headline: "Not implemented yet — but it is only a mapping file away."
+  message: >
+    This transaction set has no mapping yet. Nothing in the engine needs to
+    change to support it: a new mapping YAML is the entire job. If you need it,
+    open an issue saying which version you exchange and, ideally, attach an
+    anonymised sample — that is usually enough to write the mapping from.
+
+planned:
+  - transactionSet: "856"
+    name: "Advance Ship Notice"
+    version: "004010"
+    summary: >
+      Tells the receiver what is on the truck before it arrives: shipment,
+      order, pack and item levels, with carrier and tracking detail.
+    audience: >
+      The one warehouses and 3PLs care about most. It pairs directly with the
+      850 already implemented here — the ASN answers the purchase order.
+    notes:
+      - "Hierarchical HL loops rather than flat segment loops"
+      - "Shipment / Order / Pack / Item nesting driven entirely by HL01–HL03"
+
+  - transactionSet: "810"
+    name: "Invoice"
+    version: "004010"
+    summary: >
+      Bills the buyer for what was shipped: line items, quantities, prices,
+      allowances and charges, and invoice totals.
+    audience: >
+      Closes the order-to-cash loop with the 850 and 856. Commonly the second
+      document a partner asks for after the purchase order.
+    notes:
+      - "Reuses much of the 850's shape: IT1 lines mirror PO1"
+      - "Allowance and charge handling is shared with the 850's SAC loop"

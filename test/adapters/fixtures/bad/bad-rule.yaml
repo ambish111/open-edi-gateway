@@ -1,0 +1,12 @@
+transactionSet: "BAD"
+version: "000000"
+name: "Conditional rule missing its values"
+root:
+  - segment: HDR
+    minOccurs: 1
+    elements:
+      - { position: 1, field: "x" }
+conditionalRules:
+  - id: "needs-values"
+    if: { path: "a", equals: "b" }
+    then: { path: "c", rule: "in" }

@@ -1,0 +1,5 @@
+# A partner-specific narrowing of uom_codes; a strict subset, so overlays that
+# swap it in are legal tightenings.
+id: "acme_uom_codes"
+name: "ACME Unit of Measure Codes"
+codes: ["EA", "CA"]

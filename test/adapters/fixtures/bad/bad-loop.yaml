@@ -1,0 +1,10 @@
+transactionSet: "BAD"
+version: "000000"
+name: "Loop without a jsonPath"
+root:
+  - loop: "A_LOOP"
+    triggerSegment: AAA
+    segments:
+      - segment: AAA
+        elements:
+          - { position: 1, field: "x" }

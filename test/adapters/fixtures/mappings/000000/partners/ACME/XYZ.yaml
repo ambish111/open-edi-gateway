@@ -1,0 +1,30 @@
+# A legal partner overlay: it only ever tightens the base mapping.
+partner: "ACME"
+transactionSet: "XYZ"
+version: "000000"
+description: "ACME requires a party block and restricts units of measure"
+
+root:
+  - loop: "PTY_LOOP"
+    minOccurs: 1
+    maxOccurs: 2
+
+  - segment: HDR
+    elements:
+      - { position: 4, required: true }
+
+  - loop: "ITEM_LOOP"
+    segments:
+      - segment: ITM
+        elements:
+          - { position: 4, required: true, codesRef: "acme_uom_codes" }
+
+conditionalRules:
+  - id: "acme-requires-ship-to"
+    description: "ACME requires a ship-to party on every order"
+    if: { path: "header.order_number", exists: true }
+    then:
+      path: "header.parties[]"
+      rule: "any_match"
+      anyMatch: { path: "entity_code", equals: "ST" }
+      condition: "a party with entity_code 'ST'"

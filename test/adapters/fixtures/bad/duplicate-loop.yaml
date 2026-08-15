@@ -1,0 +1,16 @@
+transactionSet: "BAD"
+version: "000000"
+name: "Two loops sharing an id"
+root:
+  - loop: "DUP_LOOP"
+    triggerSegment: AAA
+    jsonPath: "a[]"
+    segments:
+      - segment: AAA
+        elements: [{ position: 1, field: "x" }]
+  - loop: "DUP_LOOP"
+    triggerSegment: BBB
+    jsonPath: "b[]"
+    segments:
+      - segment: BBB
+        elements: [{ position: 1, field: "y" }]

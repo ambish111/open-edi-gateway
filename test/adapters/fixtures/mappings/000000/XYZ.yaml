@@ -1,0 +1,83 @@
+# A small synthetic mapping used by the repository tests.
+# Deliberately NOT a real transaction set: these tests exercise YAML loading,
+# schema validation and codesRef resolution, nothing transaction-specific.
+transactionSet: "XYZ"
+version: "000000"
+name: "Synthetic Test Document"
+description: "Fixture for yaml-mapping.repository tests"
+
+root:
+  - segment: HDR
+    minOccurs: 1
+    maxOccurs: 1
+    jsonPath: "header"
+    elements:
+      - { position: 1, field: "purpose_code", codesRef: "purpose_codes", required: true }
+      - { position: 2, field: "order_number", type: "string", required: true, maxLength: 10 }
+      - { position: 3, field: "order_date", type: "date", format: "CCYYMMDD", required: true }
+      - { position: 4, field: "order_type_code", codesRef: "order_type_codes" }
+
+  - loop: "PTY_LOOP"
+    triggerSegment: PTY
+    minOccurs: 0
+    maxOccurs: 3
+    jsonPath: "header.parties[]"
+    segments:
+      - segment: PTY
+        minOccurs: 1
+        maxOccurs: 1
+        elements:
+          - { position: 1, field: "entity_code", codesRef: "entity_codes", required: true }
+          - { position: 2, field: "name", type: "string" }
+      - segment: ADR
+        minOccurs: 0
+        maxOccurs: 2
+        jsonPath: "address_lines[]"
+        elements:
+          - { position: 1, field: "line", type: "string", required: true }
+
+  - loop: "ITEM_LOOP"
+    triggerSegment: ITM
+    minOccurs: 1
+    maxOccurs: unbounded
+    jsonPath: "line_items[]"
+    segments:
+      - segment: ITM
+        minOccurs: 1
+        maxOccurs: 1
+        elements:
+          - { position: 1, field: "line_number", type: "integer", required: true }
+          - { position: 2, field: "quantity", type: "number", required: true }
+          - { position: 3, field: "unit_price", type: "number" }
+          - { position: 4, field: "uom", codesRef: "uom_codes" }
+      - segment: DSC
+        elements:
+          - { position: 1, field: "description", type: "string" }
+      - loop: "CHG_LOOP"
+        triggerSegment: CHG
+        minOccurs: 0
+        maxOccurs: 5
+        jsonPath: "charges[]"
+        segments:
+          - segment: CHG
+            minOccurs: 1
+            maxOccurs: 1
+            elements:
+              - { position: 1, field: "indicator", codes: ["A", "C"], required: true }
+              - { position: 2, field: "amount", type: "number" }
+
+  - segment: TLR
+    minOccurs: 0
+    maxOccurs: 1
+    jsonPath: "trailer"
+    elements:
+      - { position: 1, field: "line_count", type: "integer", required: true }
+
+conditionalRules:
+  - id: "blanket-requires-contract-reference"
+    description: "A blanket order must carry a contract reference"
+    if: { path: "header.order_type_code", equals: "BK" }
+    then:
+      path: "header.parties[]"
+      rule: "required_if"
+      condition: "a contract reference"
